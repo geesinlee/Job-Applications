@@ -918,6 +918,34 @@ class TestGmailPagination:
         assert len([url for url in calls if "/messages?" in url]) == 2
         assert any("pageToken=next-1" in url for url in calls)
 
+    def test_after_query_token_converts_iso_date_to_epoch(self):
+        from datetime import datetime
+        from job_digest import _after_query_token
+
+        expected = str(int(datetime(2026, 11, 30).astimezone().timestamp()))
+        assert _after_query_token("2026-11-30") == expected
+        assert _after_query_token("1796000000") == "1796000000"
+
+    def test_query_linkedin_emails_uses_epoch_after_cutoff(self):
+        from urllib.parse import unquote
+        from job_digest import _after_query_token, query_linkedin_emails
+
+        mock_mgr = MagicMock()
+        mock_mgr.get_access_token.return_value = "fake-token"
+        captured_urls = []
+
+        def fake_get(url, headers=None, timeout=None):
+            captured_urls.append(url)
+            return FakeResponse({"messages": []})
+
+        with patch("job_digest.requests.get", side_effect=fake_get):
+            query_linkedin_emails(mock_mgr, "geesin", "2026-11-30")
+
+        expected_epoch = _after_query_token("2026-11-30")
+        assert len(captured_urls) == 1
+        assert f"after:{expected_epoch}" in unquote(captured_urls[0])
+        assert "after:2026-11-30" not in unquote(captured_urls[0])
+
 
 # ---------------------------------------------------------------------------
 # TestFailureRecovery
