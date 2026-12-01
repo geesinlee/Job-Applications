@@ -1,6 +1,11 @@
 # Handover State (2026-11-18)
 
 ## Completed Tasks
+- **LinkedIn Digest Timezone Dead-Zone Fix (`JOBS-21`)**:
+  - Added `_after_query_token()` in `job_digest.py` to convert `YYYY-MM-DD` to local-midnight Unix epoch seconds for Gmail `after:<epoch>` queries (eliminates Gmail's PST `UTC-8` cutoff dead-zone between `02:00` and `16:00 SGT`).
+  - Added 2 unit tests in `test_job_digest.py` (`61 passed`).
+  - Patched `gs-pi-4:~/Projects/Job-Applications/job_digest.py` (`--dry-run` verified: 12 emails found since `2026-12-01`), and trashed **8,868** backlog `jobalerts-noreply@linkedin.com` / `jobs-noreply@linkedin.com` emails (`before:2026/12/01`) in `geesin` inbox.
+
 - **FCP-47 Phase C (`JOBS-19`, PR #14, Delegation `DELEGATE-1794843081-6F9B18`)**:
   - Added fail-closed `kafka_security.py` (imports `harness.kafka_security` when available, else local identical contract).
   - Migrated `orchestration_consumer.py` and `app_health.py` to `SASL_SSL` (`SCRAM-SHA-512`) on `rv-cloud.tail210e4f.ts.net:9094` with no PLAINTEXT fallback when `SASL_SSL` is configured.
