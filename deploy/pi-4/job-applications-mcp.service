@@ -8,6 +8,7 @@ WorkingDirectory=%h/Projects/Job-Applications
 ExecStart=%h/Projects/Job-Applications/venv/bin/python \
           job_applications_mcp_server.py
 Environment=MCP_MODE=http
+Environment=MCP_HTTP_HOST=127.0.0.1
 Environment=JOB_APP_BASE_DIR=/mnt/job-app-data
 Environment=JOB_APP_STORAGE_BACKEND=postgres
 EnvironmentFile=%h/Projects/Job-Applications/.env

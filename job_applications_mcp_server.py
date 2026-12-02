@@ -673,7 +673,7 @@ def _cancel_followup_emails(app: dict) -> None:
 # MCP server instance
 # ---------------------------------------------------------------------------
 
-MCP_HTTP_HOST = "0.0.0.0"
+MCP_HTTP_HOST = os.getenv("MCP_HTTP_HOST", "127.0.0.1")
 MCP_HTTP_PORT = 8086
 
 
