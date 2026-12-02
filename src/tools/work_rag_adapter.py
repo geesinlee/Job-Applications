@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-WORK_RAG_BASE_URL = os.getenv("WORK_RAG_BASE_URL", "http://gs-pi-4.tail210e4f.ts.net:8087")
+WORK_RAG_BASE_URL = os.getenv("WORK_RAG_BASE_URL", "https://gs-pi-4.tail210e4f.ts.net:8087")
 # Token must come from the environment (.env) only. No hardcoded fallback:
 # a baked-in secret violates the fleet Zero Plaintext Secret policy. Empty
 # default is fail-closed (requests 401 rather than using an embedded token).
