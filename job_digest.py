@@ -780,6 +780,22 @@ def _get_email_date(msg_data: dict) -> str:
     return date.today().isoformat()
 
 
+def _after_query_token(after_date: str) -> str:
+    """Convert YYYY-MM-DD to local-midnight Unix epoch seconds for Gmail search.
+
+    Gmail interprets `after:YYYY-MM-DD` in PST (UTC-8), creating a dead-zone
+    between local runs and 00:00 PST (e.g., 02:00-16:00 SGT). Epoch seconds
+    are timezone-unambiguous.
+    """
+    if after_date.isdigit():
+        return after_date
+    try:
+        dt = datetime.strptime(after_date, "%Y-%m-%d").astimezone()
+        return str(int(dt.timestamp()))
+    except ValueError:
+        return after_date
+
+
 def query_linkedin_emails(
     mgr: GmailAccountManager,
     account: str,
@@ -799,7 +815,8 @@ def query_linkedin_emails(
     # Search for LinkedIn job alert emails (two sender addresses):
     #   jobalerts-noreply = digest-format daily/weekly alerts
     #   jobs-noreply = individual job recommendations
-    query = f"(from:jobalerts-noreply@linkedin.com OR from:jobs-noreply@linkedin.com) after:{after_date}"
+    after_token = _after_query_token(after_date)
+    query = f"(from:jobalerts-noreply@linkedin.com OR from:jobs-noreply@linkedin.com) after:{after_token}"
     messages: list[dict] = []
     page_token: str | None = None
 
