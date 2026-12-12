@@ -31,7 +31,7 @@ jobs:
       - name: Install fleet-sdk v0.1.12
         run: |
           git config --global url."git@github.com:geesinlee/fleet-sdk".insteadOf "https://github.com/geesinlee/fleet-sdk"
-          pip install "fleet-sdk @ git+https://github.com/geesinlee/fleet-sdk@v0.1.12"
+          pip install "fleet-sdk @ git+https://github.com/geesinlee/fleet-sdk@v0.1.15"
       - name: Compliance (secrets, LAN IPs, notification bypass, domain boundaries)
         run: fleet-sdk compliance --repo .
       - name: Governance drift
