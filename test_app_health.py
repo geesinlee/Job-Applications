@@ -151,3 +151,30 @@ def test_llm_triage_config_still_rejects_mock(monkeypatch):
     monkeypatch.setenv("JOB_DIGEST_TRIAGE_MODE", "llm")
     monkeypatch.setenv("LLM_PROVIDER", "mock")
     assert app_health.check_llm_triage_config().status == "unsupported_or_mock_provider"
+
+
+def test_llm_triage_uses_scheme_default_port_for_https_ollama(monkeypatch):
+    """DEVOPS-337: Ollama moved behind Tailscale Serve (https, no port). The probe
+    dialled :11434 instead of :443 and reported ollama_unreachable all night."""
+    monkeypatch.setenv("JOB_DIGEST_TRIAGE_MODE", "llm")
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "https://gss-mac-mini.example.ts.net")
+    seen = []
+    monkeypatch.setattr(app_health.socket, "create_connection",
+                        lambda addr, timeout=None: seen.append(addr) or _Conn())
+
+    result = app_health.check_llm_triage_config()
+
+    assert result.ok is True
+    assert seen == [("gss-mac-mini.example.ts.net", 443)]
+
+
+def test_llm_triage_bare_http_host_keeps_ollama_port(monkeypatch):
+    monkeypatch.setenv("JOB_DIGEST_TRIAGE_MODE", "llm")
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1")
+    seen = []
+    monkeypatch.setattr(app_health.socket, "create_connection",
+                        lambda addr, timeout=None: seen.append(addr) or _Conn())
+    app_health.check_llm_triage_config()
+    assert seen == [("127.0.0.1", 11434)]
