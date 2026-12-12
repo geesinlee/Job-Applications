@@ -300,7 +300,9 @@ def check_llm_triage_config() -> CheckResult:
         base_url = (os.environ.get("OLLAMA_BASE_URL") or "http://127.0.0.1:11434").rstrip("/")
         model = os.environ.get("OLLAMA_MODEL") or os.environ.get("EVIDENCE_LLM_MODEL") or "llama3.2:3b"
         parsed = urlparse(base_url)
-        host, port = parsed.hostname or "127.0.0.1", parsed.port or 11434
+        # DEVOPS-337: https endpoints (Tailscale Serve) default to 443, bare http to Ollama's 11434.
+        default_port = 443 if parsed.scheme == "https" else 11434
+        host, port = parsed.hostname or "127.0.0.1", parsed.port or default_port
         try:
             with socket.create_connection((host, port), timeout=3):
                 pass
